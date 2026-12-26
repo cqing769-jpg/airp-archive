@@ -722,9 +722,8 @@ apply();
 
 <!-- ===== 主题与背景模块结束 ===== -->
 
-&lt;!-- ===== 沉浸式背景升级模块 ===== --&gt;
-
-&lt;style&gt;
+<!-- ===== 沉浸式背景升级模块 ===== -->
+<style>
 html, body {
   min-height: 100%;
 }
@@ -798,208 +797,180 @@ header, .stat, .entry, nav {
   font-weight: bold;
   color: var(--accent);
 }
-&lt;/style&gt;
+</style>
 
-&lt;div id="airpFullscreenBg"&gt;&lt;/div&gt;
+<div id="airpFullscreenBg"></div>
 
-&lt;script&gt;
+<script>
 (function(){
+  const root = document.documentElement;
+  const bg = document.getElementById("airpFullscreenBg");
+  const panel = document.getElementById("themePanel");
 
-const root = document.documentElement;
-const bg = document.getElementById("airpFullscreenBg");
-const panel = document.getElementById("themePanel");
-const storageKey = "AIRP_GLASS_SETTINGS_V1";
+  if (!bg || !panel) return;
 
-let config = {
-  opacity: 100,
-  border: 100,
-  blur: 0,
-  size: "cover"
-};
+  const storageKey = "AIRP_GLASS_SETTINGS_V1";
 
-try {
-  Object.assign(
-    config,
-    JSON.parse(localStorage.getItem(storageKey) || "{}")
-  );
-} catch(e) {}
-
-const section = document.createElement("section");
-section.style.marginTop = "20px";
-
-section.innerHTML = `
-  &lt;hr&gt;
-  &lt;h3&gt;沉浸式外观设置&lt;/h3&gt;
-
-  &lt;div class="airp-adjust"&gt;
-    &lt;label&gt;界面不透明度
-      &lt;output id="opacityValue"&gt;&lt;/output&gt;
-    &lt;/label&gt;
-    &lt;input id="panelOpacity" type="range"
-      min="0" max="100" step="1"&gt;
-  &lt;/div&gt;
-
-  &lt;div class="airp-adjust"&gt;
-    &lt;label&gt;边框不透明度
-      &lt;output id="borderValue"&gt;&lt;/output&gt;
-    &lt;/label&gt;
-    &lt;input id="borderOpacity" type="range"
-      min="0" max="100" step="1"&gt;
-  &lt;/div&gt;
-
-  &lt;div class="airp-adjust"&gt;
-    &lt;label&gt;玻璃模糊程度
-      &lt;output id="blurValue"&gt;&lt;/output&gt;
-    &lt;/label&gt;
-    &lt;input id="glassBlur" type="range"
-      min="0" max="20" step="1"&gt;
-  &lt;/div&gt;
-
-  &lt;div class="airp-adjust"&gt;
-    &lt;label&gt;背景显示方式&lt;/label&gt;
-    &lt;select id="bgDisplay"&gt;
-      &lt;option value="cover"&gt;全屏铺满（可能裁切）&lt;/option&gt;
-      &lt;option value="contain"&gt;完整图片（可能留白）&lt;/option&gt;
-    &lt;/select&gt;
-  &lt;/div&gt;
-
-  &lt;button type="button" class="themeAction"
-    id="resetGlass"&gt;恢复不透明界面&lt;/button&gt;
-`;
-
-panel.insertBefore(
-  section,
-  document.getElementById("closeTheme")
-);
-
-const $g = id => document.getElementById(id);
-
-function applyGlass(){
-
-  root.style.setProperty(
-    "--panel-opacity", config.opacity + "%"
-  );
-
-  root.style.setProperty(
-    "--border-opacity", config.border + "%"
-  );
-
-  root.style.setProperty(
-    "--glass-blur", config.blur + "px"
-  );
-
-  $g("panelOpacity").value = config.opacity;
-  $g("borderOpacity").value = config.border;
-  $g("glassBlur").value = config.blur;
-  $g("bgDisplay").value = config.size;
-
-  $g("opacityValue").textContent = config.opacity + "%";
-  $g("borderValue").textContent = config.border + "%";
-  $g("blurValue").textContent = config.blur + "px";
-
-  bg.style.backgroundSize = config.size;
-
-  try {
-    localStorage.setItem(
-      storageKey, JSON.stringify(config)
-    );
-  } catch(e) {}
-}
-
-function syncBackground(){
-
-  try {
-    const theme = JSON.parse(
-      localStorage.getItem("AIRP_THEME_V1") || "{}"
-    );
-
-    if(theme.image){
-
-      const a = Number(theme.shade ?? 35) / 100;
-
-      const gradient =
-        "linear-gradient(rgba(0,0,0," + a +
-        "),rgba(0,0,0," + a + "))";
-
-      const image = "url(" +
-        JSON.stringify(theme.image) + ")";
-
-      const value = gradient + "," + image;
-
-      if(bg.style.backgroundImage !== value){
-        bg.style.backgroundImage = value;
-      }
-
-      bg.style.backgroundSize =
-        "cover," + config.size;
-
-      bg.style.backgroundPosition = "center";
-      bg.style.backgroundRepeat = "no-repeat";
-
-    } else {
-      bg.style.backgroundImage = "none";
-    }
-
-  } catch(e) {}
-}
-
-$g("panelOpacity").oninput = e => {
-  config.opacity = Number(e.target.value);
-  applyGlass();
-};
-
-$g("borderOpacity").oninput = e => {
-  config.border = Number(e.target.value);
-  applyGlass();
-};
-
-$g("glassBlur").oninput = e => {
-  config.blur = Number(e.target.value);
-  applyGlass();
-};
-
-$g("bgDisplay").onchange = e => {
-  config.size = e.target.value;
-  applyGlass();
-  syncBackground();
-};
-
-$g("resetGlass").onclick = () => {
-  config = {
+  let config = {
     opacity: 100,
     border: 100,
     blur: 0,
     size: "cover"
   };
+
+  try {
+    Object.assign(
+      config,
+      JSON.parse(localStorage.getItem(storageKey) || "{}")
+    );
+  } catch(e) {}
+
+  const section = document.createElement("section");
+  section.style.marginTop = "20px";
+
+  section.innerHTML = `
+    <hr>
+    <h3>沉浸式外观设置</h3>
+
+    <div class="airp-adjust">
+      <label>界面不透明度
+        <output id="opacityValue"></output>
+      </label>
+      <input id="panelOpacity" type="range"
+        min="0" max="100" step="1">
+    </div>
+
+    <div class="airp-adjust">
+      <label>边框不透明度
+        <output id="borderValue"></output>
+      </label>
+      <input id="borderOpacity" type="range"
+        min="0" max="100" step="1">
+    </div>
+
+    <div class="airp-adjust">
+      <label>玻璃模糊程度
+        <output id="blurValue"></output>
+      </label>
+      <input id="glassBlur" type="range"
+        min="0" max="20" step="1">
+    </div>
+
+    <div class="airp-adjust">
+      <label>背景显示方式</label>
+      <select id="bgDisplay">
+        <option value="cover">全屏铺满（可能裁切）</option>
+        <option value="contain">完整图片（可能留白）</option>
+      </select>
+    </div>
+
+    <button type="button" class="themeAction"
+      id="resetGlass">恢复不透明界面</button>
+  `;
+
+  const closeBtn = document.getElementById("closeTheme");
+  if (closeBtn) {
+    panel.insertBefore(section, closeBtn);
+  } else {
+    panel.appendChild(section);
+  }
+
+  const $g = id => document.getElementById(id);
+
+  function applyGlass(){
+    root.style.setProperty("--panel-opacity", config.opacity + "%");
+    root.style.setProperty("--border-opacity", config.border + "%");
+    root.style.setProperty("--glass-blur", config.blur + "px");
+
+    $g("panelOpacity").value = config.opacity;
+    $g("borderOpacity").value = config.border;
+    $g("glassBlur").value = config.blur;
+    $g("bgDisplay").value = config.size;
+
+    $g("opacityValue").textContent = config.opacity + "%";
+    $g("borderValue").textContent = config.border + "%";
+    $g("blurValue").textContent = config.blur + "px";
+
+    bg.style.backgroundSize = config.size;
+
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(config));
+    } catch(e) {}
+  }
+
+  function syncBackground(){
+    try {
+      const theme = JSON.parse(
+        localStorage.getItem("AIRP_THEME_V1") || "{}"
+      );
+
+      if(theme.image){
+        const a = Number(theme.shade ?? 35) / 100;
+        const gradient =
+          "linear-gradient(rgba(0,0,0," + a +
+          "),rgba(0,0,0," + a + "))";
+
+        const image = "url(" + JSON.stringify(theme.image) + ")";
+        const value = gradient + "," + image;
+
+        if(bg.style.backgroundImage !== value){
+          bg.style.backgroundImage = value;
+        }
+
+        bg.style.backgroundSize = "cover," + config.size;
+        bg.style.backgroundPosition = "center";
+        bg.style.backgroundRepeat = "no-repeat";
+
+      } else {
+        bg.style.backgroundImage = "none";
+      }
+    } catch(e) {}
+  }
+
+  $g("panelOpacity").oninput = e => {
+    config.opacity = Number(e.target.value);
+    applyGlass();
+  };
+
+  $g("borderOpacity").oninput = e => {
+    config.border = Number(e.target.value);
+    applyGlass();
+  };
+
+  $g("glassBlur").oninput = e => {
+    config.blur = Number(e.target.value);
+    applyGlass();
+  };
+
+  $g("bgDisplay").onchange = e => {
+    config.size = e.target.value;
+    applyGlass();
+    syncBackground();
+  };
+
+  $g("resetGlass").onclick = () => {
+    config = { opacity: 100, border: 100, blur: 0, size: "cover" };
+    applyGlass();
+    syncBackground();
+  };
+
   applyGlass();
   syncBackground();
-};
 
-applyGlass();
-syncBackground();
+  panel.addEventListener("click", syncBackground);
 
-panel.addEventListener("click", syncBackground);
+  const bind = (id, event, fn) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener(event, fn);
+  };
 
-document.getElementById("themeImage")
-  .addEventListener("change", () => {
-    setTimeout(syncBackground, 800);
-  });
-
-document.getElementById("themeShade")
-  .addEventListener("input", () => {
-    setTimeout(syncBackground, 100);
-  });
-
-document.getElementById("removeThemeImage")
-  .addEventListener("click", syncBackground);
-
-document.getElementById("resetTheme")
-  .addEventListener("click", syncBackground);
+  bind("themeImage", "change", () => setTimeout(syncBackground, 800));
+  bind("themeShade", "input", () => setTimeout(syncBackground, 100));
+  bind("removeThemeImage", "click", syncBackground);
+  bind("resetTheme", "click", syncBackground);
 
 })();
-&lt;/script&gt;
-
-&lt;!-- ===== 沉浸式背景升级结束 ===== --&gt;
-
+</script>
+<!-- ===== 沉浸式背景升级结束 ===== -->
 </body>
 </html>
